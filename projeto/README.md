@@ -1,112 +1,77 @@
 # Leque de Vagas
 
-Aplicação Next.js para consultar vagas de tecnologia, conhecer empresas e enviar candidaturas. As vagas e empresas de exemplo são dados didáticos.
+Mural de oportunidades de tecnologia para quem está começando ou migrando de carreira. O catálogo, as contas, as vagas publicadas e as candidaturas ficam na API do curso. A interface usa Next.js App Router, TypeScript, Tailwind CSS 4 e Server Actions.
 
-## Estado desta revisão
+## API e equipe
 
-- Desafios 01–06: o código atual mantém App Router, TypeScript, CSS existente, componentes, rotas, metadata, busca de dados, validação Zod, Server Actions, persistência e API de leitura. O índice do curso e o briefing não foram acessíveis nesta conferência; a lista de requisitos publicada de cada aula precisa ser confirmada quando as páginas estiverem disponíveis.
-- Checkpoint 1: filtros de área, senioridade e iniciante usam a URL; Tailwind CSS foi integrado aos controles do filtro, mantendo as regras visuais existentes e o layout responsivo.
-- Aula 07: o desafio retornou 404 na conferência de 14/10/2026. Nenhum requisito foi inventado a partir do título da aula.
-- Checkpoints posteriores: autenticação, painel administrativo e CRUD adicional não fazem parte desta entrega.
+O identificador compartilhado é `front-end-avancado`, igual ao repositório da equipe no GitHub. A aplicação usa o conjunto de dados isolado da equipe na API do Leque de Vagas; a primeira leitura cria esse conjunto a partir dos exemplos do curso. Todas as pessoas da equipe precisam usar o mesmo identificador.
 
-## Equipe
+Contas de demonstração para a correção:
 
-Integrantes registrados: Harlen Henrick, Bruno Venâncio, Carlos Eduardo e Alyssa Lima.
+| Papel | E-mail | Senha | Empresa |
+| --- | --- | --- | --- |
+| Empresa | ana@exemplo.com | leque1234 | Aurora Tech |
+| Empresa | bruno@exemplo.com | leque1234 | Nuvem Rosa |
+| Candidata | carla@exemplo.com | leque1234 | — |
 
-## Rotas
+O cadastro do site cria somente candidatas. A API de sala é compartilhada por identificador de equipe e não deve receber senhas usadas fora do projeto.
 
-| Rota | O que apresenta |
-| --- | --- |
-| `/` | Apresentação do projeto |
-| `/vagas` | Listagem, busca e filtros combinados |
-| `/vagas/nova` | Criação de vaga |
-| `/vagas/[id]` | Detalhe, contagem e candidatura |
-| `/empresas` | Catálogo de empresas |
-| `/empresas/[slug]` | Perfil e vagas da empresa |
-| `/empresas/[slug]/editar` | Edição do perfil |
-| `/api/empresas/[slug]` | JSON público da empresa ou 404 |
-| `/sobre`, `/contato`, `/termos`, `/privacidade` | Páginas institucionais |
+## Frentes
 
-As rotas de vaga e empresa usam parâmetros dinâmicos, `generateMetadata` e `notFound`. Uma vaga inexistente mostra a página visual de ausência; como Next.js pode transmitir a resposta antes de decidir o estado, a verificação observou HTTP 200 nessa rota dinâmica e HTTP 404 em uma rota geral inexistente.
+O curso propõe quatro frentes: vaga; empresa; pessoa e candidatura; busca e números. A equipe tem quatro integrantes registrados: Harlen Henrick, Bruno Venâncio, Carlos Eduardo e Alyssa Lima. No histórico que recebemos, Harlen tem commits principalmente na vaga e nos dados; Bruno, na empresa e em candidaturas; Alyssa, nos filtros e no mural. Não encontrei commits de Carlos nos arquivos do projeto. Essa leitura do Git não substitui a divisão que a equipe combinou em aula: confirmem a frente de cada pessoa e registrem aqui a combinação real antes da entrega. Cada integrante deve commitar a própria frente com sua conta GitHub.
 
-## Busca e filtros
-
-O mural combina o texto da busca com área, senioridade e a opção “Aceita iniciante”. O estado é lido e escrito em `searchParams`, mantendo links compartilháveis e o histórico Voltar/Avançar. A digitação da busca atualiza a URL com debounce de 300 ms; os outros filtros atualizam a navegação imediatamente. O botão de limpar remove os parâmetros e o resultado vazio oferece a mesma ação.
-
-## Dados e persistência
-
-`lib/api.ts` é a camada de acesso às fontes. Os JSONs em `dados/` são o catálogo inicial. As vagas do JSON são sincronizadas para o banco; a edição local de uma empresa prevalece sobre seu perfil publicado. O cache de 60 segundos se aplica ao catálogo remoto, enquanto consultas mutáveis do Prisma leem o banco.
-
-O desenvolvimento local usa SQLite em `prisma/dev.db`. Para Vercel há um schema e migrations PostgreSQL separados em `prisma/postgres/`; a hospedagem ainda precisa de uma URL `DATABASE_URL` válida e da aplicação da migration. Veja [`../DADOS.md`](../DADOS.md) antes de publicar. O SQLite local não oferece armazenamento durável entre execuções serverless.
-
-Uma candidatura é vinculada a uma vaga. A tela de sucesso informa a quantidade de habilidades registradas e permite “Corrigir alguma coisa” atualizando o mesmo registro. A edição fica associada a um cookie `HttpOnly` limitado à rota da vaga. O formulário tem fallback HTML com Server Action para envio sem JavaScript.
-
-As Server Actions validam os formulários com Zod, preservam mensagens por campo, revalidam as rotas afetadas e mantêm formulários funcionais sem JavaScript. Arquivar uma vaga não apaga as candidaturas existentes.
-
-## Instalação e execução
+## Rodar localmente
 
 Requisitos: Node.js 20.9 ou superior e npm.
 
 ```bash
 cd projeto
 npm ci
-npm run prisma:generate
-npm run prisma:migrate:dev
 npm run dev
 ```
 
-Abra `http://localhost:3000`. O banco `prisma/dev.db` é local e ignorado pelo Git. `prisma:migrate:dev` aplica a migration SQLite versionada sem resetar o banco.
+Crie `projeto/.env.local` com uma chave aleatória local:
 
-Para validar produção localmente:
+```env
+AUTH_SECRET=gere-uma-chave-aleatoria-com-pelo-menos-32-bytes
+```
+
+O arquivo `.env.local` é ignorado pelo Git. Cadastre um `AUTH_SECRET` diferente e secreto nas variáveis da Vercel para produção. A aplicação lê e grava dados na API de equipe configurada em `lib/api.ts`.
+
+## Rotas principais
+
+| Rota | Uso |
+| --- | --- |
+| `/vagas` | Mural com busca e filtros guardados na URL |
+| `/vagas/[id]` | Detalhe e candidatura para pessoa autenticada como candidata |
+| `/entrar` | Login de candidata ou empresa |
+| `/cadastro` | Criação de conta candidata |
+| `/painel` | Vagas da empresa ou candidaturas da candidata |
+| `/vagas/nova` | Publicação de vaga por empresa autenticada |
+| `/vagas/[id]/editar` | Edição da vaga pela empresa autora |
+| `/empresas/[slug]/editar` | Edição do perfil pela empresa correspondente |
+
+## Decisões e regras
+
+- A API é a fonte única dos dados. `lib/api.ts` concentra chamadas HTTP e erros retornados; nenhuma página acessa banco diretamente.
+- O Auth.js usa o Credentials Provider para conferir e-mail e senha na API e mantém a sessão JWT assinada com `AUTH_SECRET`. A senha não é salva no cookie nem no projeto.
+- Cada Server Action confere sessão e papel antes de gravar. Para atualizar ou apagar uma vaga, também compara `autorId` e `empresaSlug` com a conta autenticada. A validação na interface ajuda a pessoa, mas a ação repete a regra porque pode ser chamada diretamente.
+- A candidata envia a candidatura com o próprio id. A ação verifica o papel e se a vaga segue aberta. A desistência confirma que a candidatura retornada pela API pertence à pessoa da sessão.
+- O perfil da empresa só pode ser salvo pela conta associada ao mesmo `empresaSlug`; o slug não é alterável no formulário.
+- O mural remove vagas arquivadas e ordena as demais pela data de publicação mais recente. Os filtros continuam nos parâmetros da URL para que uma busca possa ser compartilhada.
+- A exclusão de vaga pede confirmação no navegador e a resposta da API volta como mensagem no formulário. Erros de validação da vaga são conferidos com Zod na Server Action.
+
+## Verificação antes da entrega
 
 ```bash
 npm run lint
 npm run build
-npm start
 ```
 
-O build executa a geração do Prisma Client antes de `next build`. Na Vercel, com `DATABASE_URL`, a geração escolhe PostgreSQL. Sem ela, o catálogo público continua disponível em modo de consulta; publicações, edições e candidaturas exigem banco configurado.
+Na Vercel, configure `AUTH_SECRET` antes do deploy. A cada push na branch `main`, a integração do projeto deve publicar uma nova versão. Confira no endereço publicado os fluxos de visitante, candidata e empresa e tente alterar o id enviado pelo formulário.
 
-## Configuração de ambiente
+## Limites conhecidos
 
-| Variável | Quando usar | Exemplo |
-| --- | --- | --- |
-| `FONTE_DADOS` | Opcional, para trocar a pasta Raw do catálogo | `https://raw.githubusercontent.com/organizacao/repositorio/main/projeto/dados` |
-| `DATABASE_URL` | Obrigatória na Vercel para PostgreSQL | `postgresql://usuario:senha@host:5432/banco?sslmode=require` |
-| `PRISMA_LOG_QUERIES` | Opcional, para logs SQL locais | `1` |
-
-Não inclua credenciais em arquivos versionados. A aplicação não cria um banco hospedado. Antes do tráfego de produção, aplique `npx prisma migrate deploy --schema prisma/postgres/schema.prisma` com a conexão do provedor configurada.
-
-## Build desta revisão
-
-Executado com Node.js 22.20.0, npm 11.6.2, Next.js 16.4.1 e Prisma 6.19.3:
-
-```text
-○ /                         estática
-○ /_not-found               estática
-ƒ /api/empresas/[slug]      sob demanda
-○ /contato                  estática
-ƒ /empresas                 sob demanda
-ƒ /empresas/[slug]          sob demanda
-ƒ /empresas/[slug]/editar   sob demanda
-○ /privacidade              estática
-○ /sobre                    estática
-○ /termos                   estática
-ƒ /vagas                    sob demanda
-ƒ /vagas/[id]               sob demanda
-ƒ /vagas/nova               sob demanda
-```
-
-`○` indica conteúdo estático e `ƒ` indica renderização por requisição. A lista será atualizada se a saída do build final diferir após a instalação limpa.
-
-## Validação e evidências
-
-Os resultados desta revisão, incluindo dependências, migrations, testes de interface, limitações da Vercel e evidências, estão em [`docs/VALIDACAO_REVISAO.md`](docs/VALIDACAO_REVISAO.md). Capturas e gravações reais dos fluxos executados estão em [`docs/evidencias-revisao/`](docs/evidencias-revisao/). As evidências antigas da aula 05 permanecem em [`docs/evidencias-aula05/`](docs/evidencias-aula05/).
-
-## Pendências externas
-
-- Configurar PostgreSQL hospedado, definir `DATABASE_URL` na Vercel e aplicar a migration de produção.
-- Investigar e corrigir os erros atualmente observados na publicação (`/empresas/aurora-tech` com HTTP 500 e `/api/empresas/aurora-tech` com HTTP 503) após a configuração do banco.
-- Confirmar com a equipe a divisão das quatro frentes, as revisões de PR e o envio dos links finais.
-- Repetir a auditoria completa dos enunciados quando o curso e o briefing estiverem acessíveis; a URL do desafio 07 segue indisponível.
-- Consultar a equipe sobre procedimento de correção e exclusão dos dados pessoais armazenados nas candidaturas.
+- O histórico de commits existente não informa qual frente foi combinada para cada integrante; a equipe deve registrar essa associação com suas próprias palavras antes de entregar.
+- A autenticação depende de `AUTH_SECRET` estar configurado na Vercel. Sem essa variável, login e cadastro não conseguem criar uma sessão.
+- Os dados da API pertencem ao identificador `front-end-avancado`; não use o endpoint de exemplo para gravações.

@@ -3,7 +3,6 @@
 import { useActionState } from "react";
 import { enviarCandidatura } from "@/app/vagas/[id]/acoes";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
-import CampoDeFormulario from "@/components/CampoDeFormulario";
 import { HABILIDADES } from "@/lib/esquemas";
 import type { Candidatura, Estado } from "@/lib/tipos";
 
@@ -45,8 +44,7 @@ export default function FormularioDeCandidatura({
       )}
       {estado.erros.vagaId && <p className="erroCampo" role="alert">{estado.erros.vagaId}</p>}
       {estado.erros.candidaturaId && <p className="erroCampo" role="alert">{estado.erros.candidaturaId}</p>}
-      <CampoDeFormulario nome="nome" rotulo="Nome" autoComplete="name" estado={estado} />
-      <CampoDeFormulario nome="email" rotulo="E-mail" tipo="email" autoComplete="email" estado={estado} />
+      <p>A candidatura será enviada com os dados da sua conta e ficará disponível no seu painel.</p>
       <fieldset className="habilidadesFormulario" aria-describedby={estado.erros.habilidades ? "habilidades-erro" : undefined}>
         <legend>Habilidades</legend>
         <div className="opcoesHabilidades">
@@ -57,12 +55,10 @@ export default function FormularioDeCandidatura({
             </label>
           ))}
         </div>
-        <label htmlFor={`outra-habilidade-${vagaId}`}>Outra habilidade (opcional)</label>
-        <input id={`outra-habilidade-${vagaId}`} name="habilidades" type="text" defaultValue={selecionadas.find((valor) => !HABILIDADES.includes(valor)) ?? ""} />
         {estado.erros.habilidades && <p id="habilidades-erro" className="erroCampo" role="alert">{estado.erros.habilidades}</p>}
       </fieldset>
       {estado.mensagem && !estado.ok && <p className="erroCampo" role="alert">{estado.mensagem}</p>}
-      <BotaoDeEnviar>{estado.ok ? "Salvar correção" : "Enviar candidatura"}</BotaoDeEnviar>
+      <BotaoDeEnviar>Enviar candidatura</BotaoDeEnviar>
     </form>
   );
 
@@ -72,13 +68,8 @@ export default function FormularioDeCandidatura({
         <section className="sucessoCandidatura" role="status">
           <span aria-hidden="true">✓</span>
           <h2>{estado.mensagem}</h2>
-          <p>{estado.valores.nome}, recebemos seu interesse em <strong>{tituloDaVaga}</strong> com {selecionadas.length} habilidade{selecionadas.length === 1 ? "" : "s"} informada{selecionadas.length === 1 ? "" : "s"}.</p>
+          <p>Seu interesse em <strong>{tituloDaVaga}</strong> foi registrado com {selecionadas.length} habilidade{selecionadas.length === 1 ? "" : "s"}.</p>
         </section>
-        <details className="corrigirCandidatura">
-          <summary>Corrigir alguma coisa?</summary>
-          <p>Atualize os dados enviados. A correção altera a candidatura existente e não cria outra.</p>
-          {formulario}
-        </details>
       </>
     );
   }

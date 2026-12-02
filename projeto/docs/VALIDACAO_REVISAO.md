@@ -1,13 +1,13 @@
-﻿# Validação da revisão
+# Verificação local da entrega
 
-Executada em 14/10/2026, em Windows, Node.js 22.20.0 e npm 11.13.0.
+O resultado abaixo vale para a versão atual do projeto nesta pasta. Os relatórios e capturas de aulas anteriores registram etapas antigas e não descrevem os fluxos atuais da API.
 
-- `npm ci`: concluído; Prisma Client gerado no postinstall.
-- `npm run lint`: passou sem erros.
-- `npm run build`: passou com Next.js 16.4.1.
-- `npx prisma validate`: schema SQLite válido.
-- `DATABASE_URL=postgresql://local:local@127.0.0.1:5432/leque npx prisma validate --schema prisma/postgres/schema.prisma`: schema PostgreSQL válido. URL fictícia usada apenas para validar configuração; nenhuma conexão ou migration de produção foi executada.
-- Verificações de navegador e persistência local estão registradas nas capturas desta pasta. O banco SQLite de desenvolvimento foi restaurado após os fluxos de teste.
-- `npm audit`: restam 8 vulnerabilidades altas (3 em dependências de produção), ligadas principalmente ao Prisma/deepmerge-ts. `npm audit fix --force` propõe downgrade de versões principais; não foi aplicado.
+- `npm ci`: passou usando o lockfile versionado.
+- `npm run lint`: passou sem erros nem avisos.
+- `npm run build`: passou com Next.js 16.4.6 e Auth.js; rotas que dependem da API e da sessão são dinâmicas.
+- `npm audit`: zero vulnerabilidades reportadas.
+- A rota `/api/auth/providers` respondeu com o provider de credenciais e `/entrar` respondeu HTTP 200 em execução local.
+- `.env.local` está ignorado pelo Git e não aparece entre os arquivos versionados.
+- A consulta de variáveis da Vercel não foi possível: o CLI deste computador não tem um token válido. Por isso não consegui confirmar ou atualizar `AUTH_SECRET` no projeto da Vercel.
 
-O build produziu as rotas institucionais estáticas e as rotas dinâmicas de vagas, empresas e API. Veja [`../PENDENCIAS.md`](../PENDENCIAS.md) para configuração PostgreSQL/Vercel, estado do serviço publicado e itens que dependem da equipe ou de fontes indisponíveis.
+O build confirma compilação e tipos, mas não comprova login, autorização, CRUD nem persistência no endereço publicado. Esses fluxos devem ser conferidos no link da Vercel depois que a alteração for enviada para `main` e o deploy terminar.

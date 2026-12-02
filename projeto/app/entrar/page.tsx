@@ -1,0 +1,2 @@
+import Link from "next/link";import FormularioConta from "@/app/conta/FormularioConta";import { entrar } from "@/app/conta/acoes";
+export default function EntrarPage(){return <main className="conteudo paginaInterna"><h1>Entre na sua conta</h1><FormularioConta acao={entrar}/><p>Ainda não tem conta? <Link href="/cadastro">Cadastre-se</Link>.</p><p>Empresa? Use uma conta de exemplo da API: ana@exemplo.com ou bruno@exemplo.com (senha leque1234).</p></main>}

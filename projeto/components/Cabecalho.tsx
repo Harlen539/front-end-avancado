@@ -1,7 +1,10 @@
-import Link from "next/link";
 import MenuLink from "@/components/MenuLink";
+import Link from "next/link";
+import { sessaoAtual } from "@/lib/sessao";
+import { sair } from "@/app/conta/acoes";
 
-export default function Cabecalho() {
+export default async function Cabecalho() {
+  const pessoa=await sessaoAtual();
   return (
     <header className="cabecalho">
       <Link className="marca" href="/" aria-label="Ir para a página inicial">
@@ -19,6 +22,7 @@ export default function Cabecalho() {
         <MenuLink href="/vagas">Vagas</MenuLink>
         <MenuLink href="/empresas">Empresas</MenuLink>
         <MenuLink href="/sobre">Sobre</MenuLink>
+        {pessoa ? <><Link href="/painel">Painel</Link><form action={sair}><button type="submit">Sair ({pessoa.nome})</button></form></> : <MenuLink href="/entrar">Entrar</MenuLink>}
       </nav>
     </header>
   );

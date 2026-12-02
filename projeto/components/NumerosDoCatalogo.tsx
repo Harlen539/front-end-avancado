@@ -1,7 +1,7 @@
 import { contarCatalogo } from "@/lib/api";
 
 export default async function NumerosDoCatalogo() {
-  const { total, iniciantes } = await contarCatalogo();
+  const { total, aceitamIniciante: iniciantes } = await contarCatalogo();
 
   return (
     <div className="numerosCatalogo">

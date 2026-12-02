@@ -1,22 +1,25 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { buscarEmpresa, guardarVaga } from "@/lib/api";
+import { guardarVaga } from "@/lib/api";
+import { sessaoAtual } from "@/lib/sessao";
 import { EsquemaDaVaga } from "@/lib/esquemas";
 import { estadoInvalido, valoresDoFormulario } from "@/lib/formularios";
 import { revalidarCatalogo } from "@/lib/revalidar";
 import type { Estado } from "@/lib/tipos";
 
 export async function criarVaga(_anterior: Estado, dados: FormData): Promise<Estado> {
+  const pessoa = await sessaoAtual();
+  if (!pessoa || pessoa.papel !== "empresa" || !pessoa.empresaSlug) return { ok:false, erros:{}, valores:{}, mensagem:"Entre com uma conta de empresa para publicar uma vaga." };
   const resultado = EsquemaDaVaga.safeParse(Object.fromEntries(dados));
   const valores = valoresDoFormulario(dados);
   if (!resultado.success) return estadoInvalido(resultado.error, valores);
 
-  const id = crypto.randomUUID();
+  let id: string;
   try {
-    const empresa = await buscarEmpresa(resultado.data.empresaSlug);
-    if (!empresa) return { ok: false, erros: { empresaSlug: "Selecione uma empresa existente." }, valores };
-    await guardarVaga({ ...resultado.data, id, empresa: empresa.nome, publicadaEm: new Date().toISOString().slice(0, 10) });
+    if (resultado.data.empresaSlug !== pessoa.empresaSlug) return { ok:false, erros:{empresaSlug:"A vaga precisa pertencer à sua empresa."}, valores };
+    const vaga = await guardarVaga({ ...resultado.data, autorId:pessoa.id });
+    id = vaga.id;
   } catch {
     return { ok: false, erros: {}, valores, mensagem: "Não foi possível publicar a vaga. Tente novamente." };
   }

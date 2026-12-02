@@ -1,7 +1,7 @@
 import MuralDeVagas from "@/components/MuralDeVagas";
-import { listarVagas } from "@/lib/api";
+import { listarVagasAbertas } from "@/lib/api";
 
 export default async function ListagemDeVagas() {
-  const vagas = await listarVagas();
+  const vagas = await listarVagasAbertas();
   return <MuralDeVagas vagas={vagas} />;
 }

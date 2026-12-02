@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AbasDaEmpresa from "@/components/AbasDaEmpresa";
-import { buscarEmpresa, listarEmpresasPublicadas, listarVagas } from "@/lib/api";
-
-export async function generateStaticParams() {
-  const empresas = await listarEmpresasPublicadas();
-  return empresas.map((empresa) => ({ slug: empresa.slug }));
-}
+import { buscarEmpresa, listarVagas } from "@/lib/api";
+import {sessaoAtual} from "@/lib/sessao";
 
 export async function generateMetadata({
   params,
@@ -31,10 +27,11 @@ export default async function PaginaDaEmpresa({
     buscarEmpresa(slug),
     listarVagas(),
   ]);
+  const pessoa=await sessaoAtual();
 
   if (!empresa) notFound();
 
-  const vagasDaEmpresa = vagas.filter((vaga) => vaga.empresaSlug === slug);
+  const vagasDaEmpresa = vagas.filter((vaga) => vaga.empresaSlug === slug && !vaga.arquivada);
 
   return (
     <main className="conteudo paginaEmpresa">
@@ -48,9 +45,9 @@ export default async function PaginaDaEmpresa({
           Visitar site <span aria-hidden="true">↗</span>
         </a>
       </header>
-      <div className="acoes">
+      {pessoa?.papel==="empresa"&&pessoa.empresaSlug===slug&&<div className="acoes">
         <Link className="botao botaoSecundario" href={`/empresas/${slug}/editar`}>Editar perfil</Link>
-      </div>
+      </div>}
       <AbasDaEmpresa sobre={empresa.sobre} vagas={vagasDaEmpresa} />
     </main>
   );

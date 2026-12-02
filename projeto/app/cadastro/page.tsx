@@ -1,0 +1,2 @@
+import Link from "next/link";import FormularioConta from "@/app/conta/FormularioConta";import { cadastrar } from "@/app/conta/acoes";
+export default function CadastroPage(){return <main className="conteudo paginaInterna"><h1>Crie sua conta candidata</h1><p>O cadastro pelo site cria uma conta de candidata.</p><FormularioConta acao={cadastrar} cadastro/><p>Já tem conta? <Link href="/entrar">Entre</Link>.</p></main>}

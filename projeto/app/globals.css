@@ -466,7 +466,6 @@ a {
   background: var(--fundo);
   border: 1px solid transparent;
   border-radius: 12px;
-  outline: none;
   transition: background 150ms ease, border 150ms ease;
 }
 
@@ -1289,3 +1288,13 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+.formularioConta { display: grid; gap: 1rem; max-width: 34rem; margin-block: 1.5rem; }
+.formularioConta label { display: grid; gap: .4rem; }
+.formularioConta input { width: 100%; padding: .75rem; border: 1px solid currentColor; border-radius: .5rem; background: transparent; color: inherit; }
+.formularioConta button, .acoesVaga button { min-height: 2.75rem; padding: .65rem 1rem; border: 1px solid currentColor; border-radius: .5rem; background: transparent; color: inherit; cursor: pointer; }
+.formularioConta button:disabled { cursor: wait; opacity: .65; }
+.acoesVaga { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .75rem; }
+.formularioConta :focus-visible, .acoesVaga :focus-visible { outline: 3px solid #d8589b; outline-offset: 3px; }
+.pularConteudo { position: absolute; top: .5rem; left: -10000px; z-index: 1000; padding: .75rem 1rem; background: var(--fundo); color: var(--texto); border: 2px solid var(--acento-forte); border-radius: .5rem; }
+.pularConteudo:focus { left: .5rem; }

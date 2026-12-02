@@ -37,7 +37,7 @@ function CampoDeBusca({
     <label>
       Buscar
       <input
-        className="mt-2 min-h-[54px] w-full rounded-xl border border-[var(--borda)] bg-[var(--fundo)] px-4 text-[var(--texto)] focus:border-[var(--texto)] focus:bg-white focus:outline-none"
+        className="mt-2 min-h-[54px] w-full rounded-xl border border-[var(--borda)] bg-[var(--fundo)] px-4 text-[var(--texto)] focus:border-[var(--texto)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         type="search"
         value={texto}
         onChange={(evento) => setTexto(evento.target.value)}
@@ -59,7 +59,7 @@ export default function Filtros(props: FiltrosProps) {
       <label>
         Área
         <select
-          className="mt-2 min-h-[54px] w-full rounded-xl border border-[var(--borda)] bg-[var(--fundo)] px-4 text-[var(--texto)] focus:border-[var(--texto)] focus:bg-white focus:outline-none"
+          className="mt-2 min-h-[54px] w-full rounded-xl border border-[var(--borda)] bg-[var(--fundo)] px-4 text-[var(--texto)] focus:border-[var(--texto)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           value={props.area}
           onChange={(evento) => props.aoMudarArea(evento.target.value)}
         >
@@ -74,7 +74,7 @@ export default function Filtros(props: FiltrosProps) {
       <label>
         Senioridade
         <select
-          className="mt-2 min-h-[54px] w-full rounded-xl border border-[var(--borda)] bg-[var(--fundo)] px-4 text-[var(--texto)] focus:border-[var(--texto)] focus:bg-white focus:outline-none"
+          className="mt-2 min-h-[54px] w-full rounded-xl border border-[var(--borda)] bg-[var(--fundo)] px-4 text-[var(--texto)] focus:border-[var(--texto)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           value={props.senioridade}
           onChange={(evento) => props.aoMudarSenioridade(evento.target.value)}
         >
