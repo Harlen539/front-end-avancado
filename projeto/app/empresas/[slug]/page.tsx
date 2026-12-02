@@ -39,8 +39,11 @@ export default async function PaginaDaEmpresa({
         <span aria-hidden="true">←</span> Todas as empresas
       </Link>
       <header className="cabecalhoEmpresa">
-        <span className="etiqueta">Empresa</span>
-        <h1>{empresa.nome}</h1>
+        <span className="empresaMonograma" aria-hidden="true">{empresa.nome.trim().charAt(0).toUpperCase()}</span>
+        <div className="empresaIdentidade">
+          <span className="etiqueta">Empresa</span>
+          <h1>{empresa.nome}</h1>
+        </div>
         <a href={empresa.site} target="_blank" rel="noreferrer">
           Visitar site <span aria-hidden="true">↗</span>
         </a>

@@ -16,6 +16,7 @@ type Mudancas = Partial<{
   busca: string;
   area: string;
   senioridade: string;
+  local: string;
   iniciante: boolean;
 }>;
 
@@ -35,6 +36,8 @@ function montarUrl(pathname: string, atuais: string, mudancas: Mudancas) {
       "senioridade",
       mudancas.senioridade === TODAS ? undefined : mudancas.senioridade,
     );
+  if ("local" in mudancas)
+    definir("local", mudancas.local === TODAS ? undefined : mudancas.local);
   if ("iniciante" in mudancas)
     definir("iniciante", mudancas.iniciante ? "1" : undefined);
 
@@ -56,15 +59,21 @@ export default function MuralDeVagas({ vagas }: MuralDeVagasProps) {
     () => [TODAS, ...new Set(vagas.map((vaga) => vaga.senioridade))],
     [vagas],
   );
+  const locais = useMemo(
+    () => [TODAS, ...new Set(vagas.map((vaga) => vaga.local))],
+    [vagas],
+  );
 
   // Valores vindos da URL; parâmetros inválidos caem em "Todas".
   const buscaNaUrl = searchParams.get("busca") ?? "";
   const areaParam = searchParams.get("area") ?? TODAS;
   const senioridadeParam = searchParams.get("senioridade") ?? TODAS;
+  const localParam = searchParams.get("local") ?? TODAS;
   const area = areas.includes(areaParam) ? areaParam : TODAS;
   const senioridade = senioridades.includes(senioridadeParam)
     ? senioridadeParam
     : TODAS;
+  const local = locais.includes(localParam) ? localParam : TODAS;
   const soIniciantes = searchParams.get("iniciante") === "1";
 
   // O campo com debounce usa a query inteira como chave. Ao navegar com Voltar/Avançar,
@@ -89,6 +98,7 @@ export default function MuralDeVagas({ vagas }: MuralDeVagasProps) {
     const correspondeArea = area === TODAS || vaga.area === area;
     const correspondeSenioridade =
       senioridade === TODAS || vaga.senioridade === senioridade;
+    const correspondeLocal = local === TODAS || vaga.local === local;
     const correspondeIniciante = !soIniciantes || vaga.aceitaIniciante;
     const texto = `${vaga.titulo} ${vaga.empresa} ${vaga.local} ${vaga.senioridade}`.toLocaleLowerCase(
       "pt-BR",
@@ -96,6 +106,7 @@ export default function MuralDeVagas({ vagas }: MuralDeVagasProps) {
     return (
       correspondeArea &&
       correspondeSenioridade &&
+      correspondeLocal &&
       correspondeIniciante &&
       texto.includes(termo)
     );
@@ -104,7 +115,7 @@ export default function MuralDeVagas({ vagas }: MuralDeVagasProps) {
     (vaga) => vaga.aceitaIniciante,
   ).length;
   const temFiltroAtivo =
-    termo !== "" || area !== TODAS || senioridade !== TODAS || soIniciantes;
+    termo !== "" || area !== TODAS || senioridade !== TODAS || local !== TODAS || soIniciantes;
 
   return (
     <section aria-labelledby="titulo-resultados">
@@ -118,6 +129,9 @@ export default function MuralDeVagas({ vagas }: MuralDeVagasProps) {
         senioridade={senioridade}
         aoMudarSenioridade={(valor) => atualizar({ senioridade: valor })}
         senioridades={senioridades}
+        local={local}
+        aoMudarLocal={(valor) => atualizar({ local: valor })}
+        locais={locais}
         soIniciantes={soIniciantes}
         aoMudarSoIniciantes={(valor) => atualizar({ iniciante: valor })}
         temFiltroAtivo={temFiltroAtivo}

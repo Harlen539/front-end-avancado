@@ -12,6 +12,9 @@ type FiltrosProps = {
   senioridade: string;
   aoMudarSenioridade: (valor: string) => void;
   senioridades: string[];
+  local: string;
+  aoMudarLocal: (valor: string) => void;
+  locais: string[];
   soIniciantes: boolean;
   aoMudarSoIniciantes: (valor: boolean) => void;
   temFiltroAtivo: boolean;
@@ -82,6 +85,19 @@ export default function Filtros(props: FiltrosProps) {
             <option key={s} value={s}>
               {s}
             </option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        Local ou modelo
+        <select
+          className="mt-2 min-h-[54px] w-full rounded-xl border border-[var(--borda)] bg-[var(--fundo)] px-4 text-[var(--texto)] focus:border-[var(--texto)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          value={props.local}
+          onChange={(evento) => props.aoMudarLocal(evento.target.value)}
+        >
+          {props.locais.map((local) => (
+            <option key={local} value={local}>{local}</option>
           ))}
         </select>
       </label>
