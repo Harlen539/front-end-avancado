@@ -21,6 +21,16 @@ export default function Home() {
               Conhecer o projeto
             </Link>
           </div>
+          <aside className="heroDestaque" aria-label="Como funciona a busca">
+            <span className="heroDestaqueIcone" aria-hidden="true">↗</span>
+            <p className="heroDestaqueRotulo">Encontre seu próximo passo</p>
+            <h2>Uma busca mais clara para sua carreira em tecnologia.</h2>
+            <ul>
+              <li><span aria-hidden="true">01</span> Escolha sua área</li>
+              <li><span aria-hidden="true">02</span> Filtre por senioridade</li>
+              <li><span aria-hidden="true">03</span> Veja quem aceita iniciantes</li>
+            </ul>
+          </aside>
         </div>
       </section>
 
