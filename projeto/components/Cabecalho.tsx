@@ -22,7 +22,7 @@ export default async function Cabecalho() {
         <MenuLink href="/vagas">Vagas</MenuLink>
         <MenuLink href="/empresas">Empresas</MenuLink>
         <MenuLink href="/sobre">Sobre</MenuLink>
-        {pessoa ? <><Link href="/painel">Painel</Link><form action={sair}><button type="submit">Sair ({pessoa.nome})</button></form></> : <MenuLink href="/entrar">Entrar</MenuLink>}
+        {pessoa ? <><Link className="linkPainel" href="/painel">Painel</Link><form className="formSair" action={sair}><button className="botaoSair" type="submit">Sair <span className="nomeSessao">({pessoa.nome})</span></button></form></> : <MenuLink href="/entrar">Entrar</MenuLink>}
       </nav>
     </header>
   );
