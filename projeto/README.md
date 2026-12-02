@@ -61,6 +61,10 @@ O arquivo `.env.local` é ignorado pelo Git. Cadastre um `AUTH_SECRET` diferente
 - O mural remove vagas arquivadas e ordena as demais pela data de publicação mais recente. Os filtros continuam nos parâmetros da URL para que uma busca possa ser compartilhada.
 - A exclusão de vaga pede confirmação no navegador e a resposta da API volta como mensagem no formulário. Erros de validação da vaga são conferidos com Zod na Server Action.
 
+## Publicação atual
+
+Depois do push para `main`, `/entrar` e `/cadastro` abriram na Vercel, mas `/api/auth/providers` respondeu HTTP 500. O CLI da Vercel neste computador não tem um token válido, então não consegui conferir nem definir `AUTH_SECRET` no ambiente de produção. Configure essa variável no painel da Vercel e repita o fluxo de login antes de considerar a entrega funcionando no link.
+
 ## Verificação antes da entrega
 
 ```bash
