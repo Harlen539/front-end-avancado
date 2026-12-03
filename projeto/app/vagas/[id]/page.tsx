@@ -12,6 +12,16 @@ function primeiro(valor: string | string[] | undefined) {
   return Array.isArray(valor) ? valor[0] : valor;
 }
 
+function formatarDataPublicacao(valor: string) {
+  const somenteData = /^\d{4}-\d{2}-\d{2}$/.test(valor);
+  const data = new Date(somenteData ? `${valor}T12:00:00Z` : valor);
+  if (Number.isNaN(data.getTime())) return "Data não disponível";
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(data);
+}
+
 function errosDaConsulta(campos: string) {
   const erros: Record<string, string> = {};
   const lista = new Set(campos.split(","));
@@ -51,7 +61,10 @@ async function ConteudoDaVaga({
   const vaga = await buscarVaga(id);
   if (!vaga) notFound();
 
-  const [candidaturas, pessoa] = await Promise.all([listarCandidaturasVaga(id), sessaoAtual()]);
+  const [candidaturas, pessoa] = await Promise.all([
+    listarCandidaturasVaga(id).catch(() => undefined),
+    sessaoAtual(),
+  ]);
   if (vaga.arquivada && pessoa?.id !== vaga.autorId) notFound();
   const mensagemInicial = status === "corrigida"
     ? "Candidatura corrigida!"
@@ -91,7 +104,7 @@ async function ConteudoDaVaga({
             </div>
             <div>
               <dt>Publicada em</dt>
-              <dd>{new Intl.DateTimeFormat("pt-BR").format(new Date(`${vaga.publicadaEm}T12:00:00`))}</dd>
+              <dd>{formatarDataPublicacao(vaga.publicadaEm)}</dd>
             </div>
           </dl>
           <BotaoCopiarLink />
@@ -101,7 +114,7 @@ async function ConteudoDaVaga({
           <h2 id="titulo-descricao">Sobre a vaga</h2>
           <DescricaoDaVaga descricao={vaga.descricao} />
         </section>
-        <p>{candidaturas.length} candidatura{candidaturas.length === 1 ? "" : "s"} recebida{candidaturas.length === 1 ? "" : "s"}</p>
+        {candidaturas && <p>{candidaturas.length} candidatura{candidaturas.length === 1 ? "" : "s"} recebida{candidaturas.length === 1 ? "" : "s"}</p>}
       </article>
 
       {pessoa?.papel === "candidata" ? <FormularioDeCandidatura
